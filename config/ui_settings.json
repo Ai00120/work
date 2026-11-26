@@ -1,0 +1,20 @@
+{
+  "theme": "light",
+  "font_family": "Vazirmatn",
+  "font_base_size": 12,
+  "font_heading_size": 19,
+  "font_file": "",
+  "model": "",
+  "input_dir": "",
+  "output_dir": "",
+  "hardware_gpu_enabled": true,
+  "hardware_interval": 2.0,
+  "widget_visible": false,
+  "widget_x": -1,
+  "widget_y": -1,
+  "widget_opacity": 0.94,
+  "widget_autostart": false,
+  "last_request": "",
+  "last_source": "",
+  "last_folder": ""
+}
