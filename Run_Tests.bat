@@ -15,7 +15,7 @@ if not exist "%VENV_PY%" (
 if errorlevel 1 (
   echo [ERROR] pytest is not installed in the project venv.
   echo         Daily use does not need pytest. To run tests only, install it with:
-  echo         venv\Scripts\python.exe -m pip install pytest
+  echo         venv\Scripts\python.exe -m pip install -r requirements-dev.txt
   pause
   exit /b 2
 )

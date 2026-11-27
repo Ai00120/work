@@ -38,6 +38,19 @@ venv\Scripts\python.exe -m pip install -r requirements.txt
 (اختیاری برای تولید تصویر) از قبل نصب‌شده فرض می‌شوند و این بسته آن‌ها را نصب یا دانلود
 نمی‌کند.
 
+وابستگی‌های تست (`pytest` و `reportlab` برای ساخت فایل‌های نمونهٔ PDF) در فایل جداگانهٔ
+`requirements-dev.txt` اعلام شده‌اند و برای اجرای برنامه لازم نیستند. محیط توسعه یا CI:
+
+```bat
+venv\Scripts\python.exe -m pip install -r requirements.txt
+venv\Scripts\python.exe -m pip install -r requirements-documents.txt
+venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+venv\Scripts\python.exe -c "import openpyxl; print(openpyxl.__version__)"
+```
+
+همین مراحل روی ویندوز در `.github/workflows/python-ci.yml` (Python 3.14، کش pip) تکرار
+می‌شوند تا محیط یک اجراکنندهٔ تازهٔ GitHub Actions قابل بازتولید باشد.
+
 ---
 
 ## ۲. اجرا

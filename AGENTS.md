@@ -36,6 +36,8 @@ Optional local LLM (Ollama/Qwen) writes narrative only; optional ComfyUI image s
 ## Commands
 ```bash
 python -m pip install -r requirements.txt
+python -m pip install -r requirements-documents.txt   # optional readers
+python -m pip install -r requirements-dev.txt         # pytest + reportlab (tests only)
 python -m pytest tests -o addopts="" -q      # 207 tests collected
 python run_engine.py --file <xlsx> --no-ai --yes
 python run_engine.py --file <xlsx> --request "مقایسه 1404 با 1403 و بیشترین ماه" --no-ai

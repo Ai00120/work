@@ -42,7 +42,7 @@ for %%D in (src tests docs legacy) do (
 )
 
 rem ---- top-level code, config templates and launchers ---------------------
-for %%F in (run_engine.py run_ui.py pytest.ini requirements.txt requirements-documents.txt README.md AGENTS.md DEPLOY.md .gitignore) do (
+for %%F in (run_engine.py run_ui.py pytest.ini requirements.txt requirements-documents.txt requirements-dev.txt README.md AGENTS.md DEPLOY.md .gitignore) do (
     if exist "%SRC%%%F" (
         echo [+] file %%F
         copy /Y "%SRC%%%F" "%DST%\%%F" >nul
