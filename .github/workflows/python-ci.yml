@@ -1,0 +1,166 @@
+name: Python CI
+
+# Reproducible dependency bootstrap on a Windows runner, matching the documented
+# local runtime (Python 3.14 in F:\Local-Office-AI\venv).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: python-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  dependencies-and-tests:
+    name: Python 3.14 dependencies and targeted tests
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.14 with pip cache
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-documents.txt
+            requirements-dev.txt
+
+      - name: Show interpreter
+        shell: pwsh
+        run: |
+          python --version
+          python -c "import platform, sys; print(sys.executable); print(platform.platform())"
+
+      - name: Install runtime dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Install optional document readers
+        shell: pwsh
+        run: python -m pip install -r requirements-documents.txt
+
+      - name: Install test dependencies
+        shell: pwsh
+        run: python -m pip install -r requirements-dev.txt
+
+      # The exact check that failed locally with
+      # ModuleNotFoundError: No module named 'openpyxl'.
+      - name: Verify openpyxl imports
+        shell: pwsh
+        run: python -c "import openpyxl; print(openpyxl.__version__)"
+
+      - name: Verify remaining runtime imports
+        shell: pwsh
+        run: |
+          python -c "import psutil; print('psutil', psutil.__version__)"
+          python -c "import PySide6; print('PySide6', PySide6.__version__)"
+          python -c "import pytest, reportlab; print('pytest', pytest.__version__); print('reportlab', reportlab.Version)"
+
+      - name: Check dependency consistency
+        shell: pwsh
+        run: python -m pip check
+
+      - name: Record installed dependency versions
+        shell: pwsh
+        run: |
+          python -m pip freeze --all | Tee-Object -FilePath installed-dependencies.txt
+          python -m pip list --format=columns
+
+      - name: Verify test collection (import errors)
+        shell: pwsh
+        run: python -m pytest tests -o addopts="" --collect-only -q
+
+      # Modules that never touch the absent reference workbook. Tests blocked by
+      # that missing asset are listed in the diagnostics step below instead of
+      # being silently skipped or ignored.
+      - name: Run targeted tests
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force test-results | Out-Null
+          python -m pytest -o addopts="" -ra --junitxml=test-results/targeted.xml `
+            tests/test_ai_exact_policy.py `
+            tests/test_calculations.py `
+            tests/test_deploy_manifest.py `
+            tests/test_floating_monitor.py `
+            tests/test_generic_statistics.py `
+            tests/test_gui_bridge.py `
+            tests/test_lhm_rest.py `
+            tests/test_monitoring.py `
+            tests/test_multiformat_ingestion.py `
+            tests/test_normalization.py `
+            tests/test_output_quality.py `
+            tests/test_reconciliation_and_anomalies.py `
+            tests/test_structure_intelligence.py `
+            tests/test_units_synonyms_semantics.py `
+            tests/test_workflow_generic.py
+
+      - name: Summarize test results
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path test-results/targeted.xml) {
+            python -c 'import xml.etree.ElementTree as ET; root = ET.parse("test-results/targeted.xml").getroot(); suite = root if root.tag == "testsuite" else root[0]; print("pytest: tests=%s failures=%s errors=%s skipped=%s" % (suite.get("tests"), suite.get("failures"), suite.get("errors"), suite.get("skipped")))'
+          } else {
+            Write-Host "::error::test-results/targeted.xml was not produced"
+            exit 1
+          }
+
+      # Informational only: the reference workbook is a user asset and is not in
+      # the repository, so these modules cannot run on a fresh runner.
+      - name: Report tests blocked by the missing reference workbook
+        if: always()
+        shell: pwsh
+        run: |
+          $sample = "data/input/Book2_AI_V4_2_Monitored.xlsx"
+          if (Test-Path $sample) {
+            Write-Host "Reference workbook present: the full suite can run."
+            exit 0
+          }
+          $blocked = @(
+            "tests/test_ai_layer.py",
+            "tests/test_cli.py",
+            "tests/test_edge_cases.py",
+            "tests/test_image_studio.py",
+            "tests/test_modern_ui.py",
+            "tests/test_packaging.py",
+            "tests/test_reader_and_inspector.py",
+            "tests/test_report_writer.py",
+            "tests/test_sheet_structure.py",
+            "tests/test_validation.py",
+            "tests/test_workflow_v42.py"
+          )
+          $count = $blocked.Count
+          Write-Host "::warning file=tests/conftest.py::data/input/Book2_AI_V4_2_Monitored.xlsx is absent from the repository; $count modules need it and are not executed in this job."
+          $blocked | ForEach-Object { Write-Host " - $_" }
+
+      - name: Upload dependency and test reports
+        if: always()
+        # Convenience only. Account-level artifact storage quota must not turn a
+        # green build red; versions and test results are already in this log.
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-ci-reports
+          path: |
+            installed-dependencies.txt
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14

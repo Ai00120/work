@@ -1,0 +1,10 @@
+# Test-only dependencies: never required to run the engine or the desktop UI.
+# Install after the runtime and document readers:
+#   python -m pip install -r requirements.txt
+#   python -m pip install -r requirements-documents.txt
+#   python -m pip install -r requirements-dev.txt
+pytest>=8.0
+
+# Fixture generation only: tests/test_multiformat_ingestion.py draws the PDF
+# samples it then reads back. The engine never imports reportlab.
+reportlab>=4.0,<6

@@ -22,7 +22,8 @@ Deploy_Update.bat F:\Local-Office-AI
 
 - پوشه‌های `src\`، `tests\`، `docs\`، `legacy\`
 - فایل‌های `run_engine.py`، `run_ui.py`، `pytest.ini`، `requirements.txt`،
-  `README.md`، `AGENTS.md`، `DEPLOY.md`، `.gitignore` و `requirements-documents.txt`
+  `README.md`، `AGENTS.md`، `DEPLOY.md`، `.gitignore`، `requirements-documents.txt`
+  و `requirements-dev.txt`
 - لانچرهای `Run_Local_Office_AI.bat`، `Run_Local_Office_AI_GUI.bat`،
   `Run_Local_Office_AI_Modern.bat`، `Run_Tests.bat`
 - خود فایل `Deploy_Update.bat` (فقط وقتی اسکریپت از پوشهٔ دیگری اجرا شود)
@@ -45,6 +46,7 @@ Deploy_Update.bat F:\Local-Office-AI
 src\  tests\  docs\  legacy\
 config\settings.json  config\synonyms.json  config\ui_settings.json
 run_engine.py  run_ui.py  pytest.ini  requirements.txt
+requirements-documents.txt  requirements-dev.txt
 README.md  AGENTS.md  DEPLOY.md  .gitignore
 Run_Local_Office_AI.bat  Run_Local_Office_AI_GUI.bat
 Run_Local_Office_AI_Modern.bat  Run_Tests.bat  Deploy_Update.bat
